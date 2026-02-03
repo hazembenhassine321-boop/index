@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #f1004c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, sans-serif;
+      padding: 16px;
+    }
+
+    /* CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+    }
+
+    /* IMAGE (REPLACES SVG) */
+    .art {
+      width: min(260px, 80vw);
+      display: block;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 10px 14px rgba(255, 255, 255, 0.12));
+      background-color: #ffeef6; /* example color to mask the image bg */
+  border-radius: 50%; /* optional for round shape */
+ 
+  
+  
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      margin: 12px 0 18px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 150px;
+      margin: 0 auto;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      transition: transform .12s ease;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: var(--yes);
+      color: white;
+    }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: .7;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      animation: pop .35s ease;
+    }
+
+    .result h2 {
+      font-size: clamp(30px, 4.5vw, 46px);
+      margin: 10px 0;
+    }
+
+    .fireworks {
+      width: min(380px, 90vw);
+      display: block;
+      margin: 0 auto;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+
+    <!-- 🔴 IMAGE HERE -->
+    <img
+      class="art"
+      src="luna.png"
+      alt="Cute pet"
+    />
+
+    <h1>Maryouma, will you be my Valentine?❤️</h1>
+
+    <section class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </section>
+
+    <div class="hint" id="hint">
+      <h2>t9oul No na5tfk bisiff😝</h2>
+    </div>
+
+    <section class="result" id="result">
+      <h2>jwww😍😍</h2>
+      <img
+        class="fireworks"
+        src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcHV1NXFuaXdiMThhemV5bHpmaThwM3c0MmpodTc3Z2ZyNDByMnhzNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/91qsuJjCqOlgDp7P2i/giphy.gif"
+        alt="Fireworks"
+      />
+    </section>
+
+  </main>
+
+  <script>
+    const zone = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      confettiCanvas.width = window.innerWidth * dpr;
+      confettiCanvas.height = window.innerHeight * dpr;
+      confettiCanvas.style.width = "100vw";
+      confettiCanvas.style.height = "100vh";
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const confettiInstance = confetti.create(confettiCanvas, {
+      resize: false,
+      useWorker: true
+    });
+
+    function fireConfetti() {
+      const end = Date.now() + 1500;
+      (function frame() {
+        confettiInstance({
+          particleCount: 10,
+          spread: 100,
+          startVelocity: 45,
+          origin: { x: Math.random(), y: Math.random() * 0.3 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    let yesScale = 1;
+    function growYes() {
+      yesScale = Math.min(2.2, yesScale + 0.1);
+      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+    }
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function moveNo(x, y) {
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      let dx = (b.left + b.width / 2) - x;
+      let dy = (b.top + b.height / 2) - y;
+      let mag = Math.hypot(dx, dy) || 1;
+      dx /= mag;
+      dy /= mag;
+
+      let left = (b.left - z.left) + dx * 140;
+      let top = (b.top - z.top) + dy * 140;
+
+      noBtn.style.left = clamp(left, 0, z.width - b.width) + "px";
+      noBtn.style.top = clamp(top, 0, z.height - b.height) + "px";
+
+      growYes();
+    }
+
+    zone.addEventListener("pointermove", e => {
+      const b = noBtn.getBoundingClientRect();
+      const d = Math.hypot(
+        (b.left + b.width / 2) - e.clientX,
+        (b.top + b.height / 2) - e.clientY
+      );
+      if (d < 140) moveNo(e.clientX, e.clientY);
+    });
+
+    noBtn.addEventListener("click", e => e.preventDefault());
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      hint.style.display = "none";
+      result.style.display = "block";
+      resizeCanvas();
+      fireConfetti();
+    });
+  </script>
+<div id="snow"></div>
+
+<style>
+  #snow {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    color: white;
+    user-select: none;
+    font-size: 1.2em;
+    filter: drop-shadow(0 0 1px #000a);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(110vh);
+    }
+  }
+</style>
+
+<script>
+  const snowContainer = document.getElementById('snow');
+  const snowflakeChars = ['❄', '❅', '❆'];
+
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function createSnowflake() {
+    const snowflake = document.createElement('div');
+    snowflake.classList.add('snowflake');
+    snowflake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+    snowflake.style.left = random(0, 100) + 'vw';
+    const size = random(12, 24);
+    snowflake.style.fontSize = size + 'px';
+    const duration = random(5, 12);
+    snowflake.style.animationDuration = duration + 's';
+    snowflake.style.animationDelay = '-' + random(0, duration) + 's';
+
+    snowContainer.appendChild(snowflake);
+
+    setTimeout(() => {
+      snowflake.remove();
+    }, duration * 1000);
+  }
+
+  setInterval(createSnowflake, 200);
+  for(let i = 0; i < 30; i++) {
+    createSnowflake();
+  }
+</script>
+</body>
+</html>
